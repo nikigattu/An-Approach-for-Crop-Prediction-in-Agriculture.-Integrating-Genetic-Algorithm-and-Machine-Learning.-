@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Predictions</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            border: none;
+        }
+        .card-header {
+            background-color: #4CAF50;
+            color: white;
+            border-radius: 10px 10px 0 0;
+            font-weight: bold;
+        }
+        .prediction-item {
+            border-left: 4px solid #4CAF50;
+            margin-bottom: 15px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        .prediction-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .prediction-time {
+            font-size: 0.9em;
+            color: #666;
+        }
+        .prediction-crop {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2E7D32;
+        }
+        .prediction-location {
+            color: #1976D2;
+            font-weight: 500;
+        }
+        .prediction-yield {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #FF6F00;
+        }
+        .prediction-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .detail-item {
+            background-color: #f5f5f5;
+            padding: 10px;
+            border-radius: 6px;
+        }
+        .detail-label {
+            font-weight: 600;
+            color: #555;
+            font-size: 0.9em;
+        }
+        .detail-value {
+            color: #333;
+        }
+        .fertilizer-section, .remedy-section {
+            margin-top: 15px;
+        }
+        .section-title {
+            font-weight: bold;
+            color: #424242;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 5px;
+        }
+        .delete-btn {
+            background-color: #0fce48;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .delete-btn:hover {
+            background-color: #d32f2f;
+        }
+        .weather-info {
+            background-color: #E3F2FD;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+        .no-predictions {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    {% include 'navbar.html' %}
+
+    <div class="container mt-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-chart-line me-2"></i>
+                Your Prediction History
+            </div>
+            <div class="card-body">
+                {% if predictions %}
+                    {% for prediction in predictions %}
+                        <div class="prediction-item">
+                            <div class="prediction-header">
+                                <div>
+                                    <span class="prediction-crop">{{ prediction.crop_name }}</span>
+                                    
+                                </div>
+                                <div>
+                                    <span class="prediction-yield">Predicted Yield: {{ prediction.yield_prediction }} kg/ha</span>
+                                    <span class="prediction-time">
+                                        <i class="far fa-clock me-1"></i>
+                                        {{ prediction.created_at }}
+                                    </span>
+                                    <button class="delete-btn" onclick="deletePrediction({{ prediction.id }})">
+                                    View
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="prediction-details">
+                                <div class="detail-item">
+                                    <div class="detail-label">Nitrogen (N)</div>
+                                    <div class="detail-value">{{ prediction.nitrogen }} ppm</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Phosphorus (P)</div>
+                                    <div class="detail-value">{{ prediction.phosphorus }} ppm</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Potassium (K)</div>
+                                    <div class="detail-value">{{ prediction.potassium }} ppm</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Temperature</div>
+                                    <div class="detail-value">{{ prediction.temperature }}°C</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Humidity</div>
+                                    <div class="detail-value">{{ prediction.humidity }}%</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">pH Value</div>
+                                    <div class="detail-value">{{ prediction.ph_value }}</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Rainfall</div>
+                                    <div class="detail-value">{{ prediction.rainfall }} mm</div>
+                                </div>
+                            </div>
+
+                            
+
+                            <div class="fertilizer-section">
+                                <div class="section-title">
+                                    <i class="fas fa-seedling me-2"></i>Fertilizer Recommendations
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="detail-item">
+                                            <div class="detail-label">Nitrogen (N)</div>
+                                            <div class="detail-value">{{ prediction.fertilizer_recommendation.N }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="detail-item">
+                                            <div class="detail-label">Phosphorus (P)</div>
+                                            <div class="detail-value">{{ prediction.fertilizer_recommendation.P }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="detail-item">
+                                            <div class="detail-label">Potassium (K)</div>
+                                            <div class="detail-value">{{ prediction.fertilizer_recommendation.K }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="detail-item">
+                                            <div class="detail-label">Pesticides</div>
+                                            <div class="detail-value">{{ prediction.fertilizer_recommendation.pesticides }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="remedy-section">
+                                <div class="section-title">
+                                    <i class="fas fa-medkit me-2"></i>Remedies
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="detail-item">
+                                            <div class="detail-label">Low Yield</div>
+                                            <div class="detail-value">{{ prediction.remedies.low_yield }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="detail-item">
+                                            <div class="detail-label">Disease</div>
+                                            <div class="detail-value">{{ prediction.remedies.disease }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="detail-item">
+                                            <div class="detail-label">Pest Attack</div>
+                                            <div class="detail-value">{{ prediction.remedies.pest_attack }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="no-predictions">
+                        <i class="fas fa-inbox fa-3x mb-3" style="color: #ccc;"></i>
+                        <h4>No predictions found</h4>
+                        <p>Make your first prediction to see it here!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function deletePrediction(predictionId) {
+            if (confirm('Are you sure you want to delete this prediction?')) {
+                fetch('/delete_prediction/' + predictionId, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Error deleting prediction');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error deleting prediction');
+                });
+            }
+        }
+    </script>
+</body>
+</html>

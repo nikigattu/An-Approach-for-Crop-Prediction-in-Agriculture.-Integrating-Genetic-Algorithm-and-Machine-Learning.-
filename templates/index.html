@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Crop & Yield Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            max-width: 1200px;
+            width: 100%;
+            margin-bottom: 50px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .weather-section {
+            background: #e3f2fd;
+            border: 1px solid #bbdefb;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .weather-input-group {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .weather-input-group input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        .weather-input-group button {
+            padding: 10px 20px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .weather-input-group button:hover {
+            background: #1976D2;
+        }
+
+        .weather-display {
+            flex: 1;
+            min-width: 300px;
+            font-size: 0.95rem;
+        }
+
+        .weather-display h4 {
+            color: #0d47a1;
+            margin-bottom: 5px;
+        }
+
+        .weather-display p {
+            margin: 2px 0;
+            color: #444;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s;
+            position: relative;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .card-title-group {
+            display: flex;
+            align-items: center;
+        }
+
+        .card-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: white;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        
+        .card-title {
+            font-size: 1.3rem;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .audio-controls {
+            display: flex;
+            gap: 5px;
+        }
+
+        .audio-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            background: #f0f0f0;
+            color: #555;
+        }
+
+        .audio-btn:hover {
+            background: #e0e0e0;
+            transform: scale(1.05);
+        }
+
+        .audio-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .audio-btn.play-btn:hover { background: #4CAF50; color: white; }
+        .audio-btn.stop-btn:hover { background: #f44336; color: white; }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .voice-input {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .voice-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.3s;
+            font-size: 0.85rem;
+        }
+        
+        .voice-btn:hover {
+            background: #5a67d8;
+        }
+        
+        .language-select {
+            padding: 6px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            font-size: 0.85rem;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+
+        .submit-btn.view-predictions-btn {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            margin-top: 10px;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn.view-predictions-btn:hover {
+            background: #f0f4ff;
+        }
+        
+        .results-section {
+            margin-top: 30px;
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .prediction-result {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #667eea;
+            margin: 20px 0;
+            text-align: center;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .recommendations {
+            margin-top: 20px;
+        }
+        
+        .recommendations h3 {
+            color: #444;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+            border-left: 4px solid #667eea;
+            padding-left: 10px;
+        }
+        
+        .recommendation-item {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 3px solid #ddd;
+        }
+        
+        .recommendation-item h4 {
+            color: #555;
+            margin-bottom: 5px;
+            font-size: 1rem;
+        }
+        
+        .recommendation-item p {
+            color: #666;
+            margin: 0;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .detail-label {
+            font-weight: 500;
+            color: #666;
+        }
+        
+        .detail-value {
+            color: #333;
+            font-weight: 700;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content, .results-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .weather-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .audio-controls {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+        
+        .recording-indicator {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            background: #ffebee;
+            border-radius: 6px;
+            color: #c62828;
+            font-size: 0.8rem;
+            width: 100%;
+            margin-top: 5px;
+        }
+        
+        .recording-indicator.active {
+            display: flex;
+        }
+        
+        .recording-dot {
+            width: 10px;
+            height: 10px;
+            background: #d32f2f;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-seedling"></i> Smart Crop & Yield Predictor</h1>
+            <p>Enter values in either column. Both are enabled.</p>
+        </div>
+
+        <!-- Weather Section -->
+        <div class="weather-section" id="weatherSection">
+            <div class="weather-input-group">
+                <input type="text" id="weatherLocationInput" placeholder="Enter city name (e.g., London)">
+                <button type="button" onclick="fetchWeatherManual()">
+                    <i class="fas fa-search"></i> Check Weather
+                </button>
+            </div>
+            <div class="weather-display">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h4><i class="fas fa-cloud-sun"></i> Current Weather Station</h4>
+                    <div class="audio-controls">
+                        <button class="audio-btn play-btn" onclick="speakWeather()" title="Speak Weather"><i class="fas fa-play"></i></button>
+                        <button class="audio-btn pause-btn" onclick="togglePause()" title="Pause/Resume"><i class="fas fa-pause"></i></button>
+                        <button class="audio-btn stop-btn" onclick="stopSpeech()" title="Stop"><i class="fas fa-stop"></i></button>
+                    </div>
+                </div>
+                <div id="weatherDataDisplay">
+                    <p style="color: #888; font-style: italic;">Enter a location and click "Check Weather" to see details.</p>
+                </div>
+            </div>
+        </div>
+        
+        <form id="predictionForm">
+            <div class="main-content">
+                <!-- Crop Prediction Card -->
+                <div class="card" id="card-crop">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <div class="card-icon">
+                                <i class="fas fa-seedling"></i>
+                            </div>
+                            <h2 class="card-title">Crop Prediction Inputs</h2>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="Nitrogen"><i class="fas fa-flask"></i> Nitrogen (N)</label>
+                        <!-- Note: NO name attribute. JS will handle it. -->
+                        <input type="text" id="Nitrogen" placeholder="e.g., 90">
+                        <div class="voice-input">
+                            <button type="button" class="voice-btn" onclick="startVoiceRecognition('Nitrogen')">
+                                <i class="fas fa-microphone"></i> Voice
+                            </button>
+                            <select class="language-select" id="lang-Nitrogen">
+                                 <option value="en-US">English</option>
+                                <option value="hi-IN">Hindi</option>
+                                <option value="es-ES">Spanish</option>
+                                <option value="fr-FR">French</option>
+                                <option value="de-DE">German</option>
+                                <option value="zh-CN">Chinese</option>
+                                <option value="te-IN">Telugu</option>
+                                <option value="ta-IN">Tamil</option>
+                                <option value="kn-IN">Kannada</option>
+                                <option value="ml-IN">Malayalam</option>
+                            </select>
+                            <div class="recording-indicator" id="recording-Nitrogen">
+                                <div class="recording-dot"></div> Recording...
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="Phosphorus"><i class="fas fa-atom"></i> Phosphorus (P)</label>
+                        <input type="text" id="Phosphorus" placeholder="e.g., 42">
+                        <div class="voice-input">
+                            <button type="button" class="voice-btn" onclick="startVoiceRecognition('Phosphorus')">
+                                <i class="fas fa-microphone"></i> Voice
+                            </button>
+                            <select class="language-select" id="lang-Phosphorus">
+                                 <option value="en-US">English</option>
+                                <option value="hi-IN">Hindi</option>
+                                <option value="es-ES">Spanish</option>
+                                <option value="fr-FR">French</option>
+                                <option value="de-DE">German</option>
+                                <option value="zh-CN">Chinese</option>
+                                <option value="te-IN">Telugu</option>
+                                <option value="ta-IN">Tamil</option>
+                                <option value="kn-IN">Kannada</option>
+                                <option value="ml-IN">Malayalam</option>
+                            </select>
+                            <div class="recording-indicator" id="recording-Phosphorus">
+                                <div class="recording-dot"></div> Recording...
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="Potassium"><i class="fas fa-bolt"></i> Potassium (K)</label>
+                        <input type="text" id="Potassium" placeholder="e.g., 43">
+                        <div class="voice-input">
+                            <button type="button" class="voice-btn" onclick="startVoiceRecognition('Potassium')">
+                                <i class="fas fa-microphone"></i> Voice
+                            </button>
+                            <select class="language-select" id="lang-Potassium">
+                                 <option value="en-US">English</option>
+                                <option value="hi-IN">Hindi</option>
+                                <option value="es-ES">Spanish</option>
+                                <option value="fr-FR">French</option>
+                                <option value="de-DE">German</option>
+                                <option value="zh-CN">Chinese</option>
+                                <option value="te-IN">Telugu</option>
+                                <option value="ta-IN">Tamil</option>
+                                <option value="kn-IN">Kannada</option>
+                                <option value="ml-IN">Malayalam</option>
+                            </select>
+                            <div class="recording-indicator" id="recording-Potassium">
+                                <div class="recording-dot"></div> Recording...
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="Temperature"><i class="fas fa-thermometer-half"></i> Temperature (°C)</label>
+                        <input type="text" id="Temperature" placeholder="e.g., 20.8">
+                        <div class="voice-input">
+                            <button type="button" class="voice-btn" onclick="startVoiceRecognition('Temperature')">
+                                <i class="fas fa-microphone"></i> Voice
+                            </button>
+                            <select class="language-select" id="lang-Temperature">
+                                 <option value="en-US">English</option>
+                                <option value="hi-IN">Hindi</option>
+                                <option value="es-ES">Spanish</option>
+                                <option value="fr-FR">French</option>
+                                <option value="de-DE">German</option>
+                                <option value="zh-CN">Chinese</option>
+                                <option value="te-IN">Telugu</option>
+                                <option value="ta-IN">Tamil</option>
+                                <option value="kn-IN">Kannada</option>
+                                <option value="ml-IN">Malayalam</option>
+                            </select>
+                            <div class="recording-indicator" id="recording-Temperature">
+                                <div class="recording-dot"></div> Recording...
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="Humidity"><i class="fas fa-tint"></i> Humidity (%)</label>
+                        <input type="text" id="Humidity" placeholder="e.g., 82">
+                        <div class="voice-input">
+                            <button type="button" class="voice-btn" onclick="startVoiceRecognition('Humidity')">
+                                <i class="fas fa-microphone"></i> Voice
+                            </button>
+                            <select class="language-select" id="lang-Humidity">
+                                 <option value="en-US">English</option>
+                                <option value="hi-IN">Hindi</option>
+                                <option value="es-ES">Spanish</option>
+                                <option value="fr-FR">French</option>
+                                <option value="de-DE">German</option>
+                                <option value="zh-CN">Chinese</option>
+                                <option value="te-IN">Telugu</option>
+                                <option value="ta-IN">Tamil</option>
+                                <option value="kn-IN">Kannada</option>
+                                <option value="ml-IN">Malayalam</option>
+                            </select>
+                            <div class="recording-indicator" id="recording-Humidity">
+                                <div class="recording-dot"></div> Recording...
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="pH_Value"><i class="fas fa-chart-line"></i> pH Value</label>
+                        <input type="text" id="pH_Value" placeholder="e.g., 6.5">
+                        <div class="voice-input">
+                            <button type="button" class="voice-btn" onclick="startVoiceRecognition('pH_Value')">
+                                <i class="fas fa-microphone"></i> Voice
+                            </button>
+                            <select class="language-select" id="lang-pH_Value">
+                                 <option value="en-US">English</option>
+                                <option value="hi-IN">Hindi</option>
+                                <option value="es-ES">Spanish</option>
+                                <option value="fr-FR">French</option>
+                                <option value="de-DE">German</option>
+                                <option value="zh-CN">Chinese</option>
+                                <option value="te-IN">Telugu</option>
+                                <option value="ta-IN">Tamil</option>
+                                <option value="kn-IN">Kannada</option>
+                                <option value="ml-IN">Malayalam</option>
+                            </select>
+                            <div class="recording-indicator" id="recording-pH_Value">
+                                <div class="recording-dot"></div> Recording...
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="Rainfall"><i class="fas fa-cloud-rain"></i> Rainfall (mm)</label>
+                        <input type="text" id="Rainfall" placeholder="e.g., 202">
+                        <div class="voice-input">
+                            <button type="button" class="voice-btn" onclick="startVoiceRecognition('Rainfall')">
+                                <i class="fas fa-microphone"></i> Voice
+                            </button>
+                            <select class="language-select" id="lang-Rainfall">
+                                <option value="en-US">English</option>
+                                <option value="hi-IN">Hindi</option>
+                                <option value="es-ES">Spanish</option>
+                                <option value="fr-FR">French</option>
+                                <option value="de-DE">German</option>
+                                <option value="zh-CN">Chinese</option>
+                                <option value="te-IN">Telugu</option>
+                                <option value="ta-IN">Tamil</option>
+                                <option value="kn-IN">Kannada</option>
+                                <option value="ml-IN">Malayalam</option>
+                            </select>
+                            <div class="recording-indicator" id="recording-Rainfall">
+                                <div class="recording-dot"></div> Recording...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Yield Prediction Card -->
+                <div class="card" id="card-yield">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h2 class="card-title" style = "margin-right:225px;">Yield Prediction Inputs</h2>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="yld_Nitrogen"><i class="fas fa-flask"></i> Nitrogen (N)</label>
+                        <input type="text" id="yld_Nitrogen" placeholder="Enter nitrogen value">
+                        <div class="voice-input">
+                            <button type="button" class="voice-btn" onclick="startVoiceRecognition('yld_Nitrogen')">
+                                <i class="fas fa-microphone"></i> Voice Input
+                            </button>
+                            <select class="language-select" id="lang-yld_Nitrogen">
+                                <option value="en-US">English</option>
+                                <option value="hi-IN">Hindi</option>
+                                <option value="es-ES">Spanish</option>
+                                <option value="fr-FR">French</option>
+                                <option value="de-DE">German</option>
+                                <option value="zh-CN">Chinese</option>
+                                <option value="te-IN">Telugu</option>
+                                <option value="ta-IN">Tamil</option>
+                                <option value="kn-IN">Kannada</option>
+                                <option value="ml-IN">Malayalam</option>
+                            </select>
+                            <div class="recording-indicator" id="recording-yld_Nitrogen">
+                                <div class="recording-dot"></div>
+                                <span>Recording...</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="yld_Phosphorus"><i class="fas fa-atom"></i> Phosphorus (P)</label>
+                        <input type="text" id="yld_Phosphorus" placeholder="Enter phosphorus value">
+                        <div class="voice-input">
+                            <button type="button" class="voice-btn" onclick="startVoiceRecognition('yld_Phosphorus')">
+                                <i class="fas fa-microphone"></i> Voice Input
+                            </button>
+                            <select class="language-select" id="lang-yld_Phosphorus">
+                                <option value="en-US">English</option>
+                                <option value="hi-IN">Hindi</option>
+                                <option value="es-ES">Spanish</option>
+                                <option value="fr-FR">French</option>
+                                <option value="de-DE">German</option>
+                                <option value="zh-CN">Chinese</option>
+                                <option value="te-IN">Telugu</option>
+                                <option value="ta-IN">Tamil</option>
+                                <option value="kn-IN">Kannada</option>
+                                <option value="ml-IN">Malayalam</option>
+                            </select>
+                            <div class="recording-indicator" id="recording-yld_Phosphorus">
+                                <div class="recording-dot"></div>
+                                <span>Recording...</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="yld_Potassium"><i class="fas fa-bolt"></i> Potassium (K)</label>
+                        <input type="text" id="yld_Potassium" placeholder="Enter potassium value">
+                        <div class="voice-input">
+                            <button type="button" class="voice-btn" onclick="startVoiceRecognition('yld_Potassium')">
+                                <i class="fas fa-microphone"></i> Voice Input
+                            </button>
+                            <select class="language-select" id="lang-yld_Potassium">
+                                <option value="en-US">English</option>
+                                <option value="hi-IN">Hindi</option>
+                                <option value="es-ES">Spanish</option>
+                                <option value="fr-FR">French</option>
+                                <option value="de-DE">German</option>
+                                <option value="zh-CN">Chinese</option>
+                                <option value="te-IN">Telugu</option>
+                                <option value="ta-IN">Tamil</option>
+                                <option value="kn-IN">Kannada</option>
+                                <option value="ml-IN">Malayalam</option>
+                            </select>
+                            <div class="recording-indicator" id="recording-yld_Potassium">
+                                <div class="recording-dot"></div>
+                                <span>Recording...</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="yld_Temperature"><i class="fas fa-thermometer-half"></i> Temperature (°C)</label>
+                        <input type="text" id="yld_Temperature" placeholder="Enter temperature">
+                        <div class="voice-input">
+                            <button type="button" class="voice-btn" onclick="startVoiceRecognition('yld_Temperature')">
+                                <i class="fas fa-microphone"></i> Voice Input
+                            </button>
+                            <select class="language-select" id="lang-yld_Temperature">
+                                <option value="en-US">English</option>
+                                <option value="hi-IN">Hindi</option>
+                                <option value="es-ES">Spanish</option>
+                                <option value="fr-FR">French</option>
+                                <option value="de-DE">German</option>
+                                <option value="zh-CN">Chinese</option>
+                                <option value="te-IN">Telugu</option>
+                                <option value="ta-IN">Tamil</option>
+                                <option value="kn-IN">Kannada</option>
+                                <option value="ml-IN">Malayalam</option>
+                            </select>
+                            <div class="recording-indicator" id="recording-yld_Temperature">
+                                <div class="recording-dot"></div>
+                                <span>Recording...</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="yld_Humidity"><i class="fas fa-tint"></i> Humidity (%)</label>
+                        <input type="text" id="yld_Humidity" placeholder="Enter humidity">
+                        <div class="voice-input">
+                            <button type="button" class="voice-btn" onclick="startVoiceRecognition('yld_Humidity')">
+                                <i class="fas fa-microphone"></i> Voice Input
+                            </button>
+                            <select class="language-select" id="lang-yld_Humidity">
+                                <option value="en-US">English</option>
+                                <option value="hi-IN">Hindi</option>
+                                <option value="es-ES">Spanish</option>
+                                <option value="fr-FR">French</option>
+                                <option value="de-DE">German</option>
+                                <option value="zh-CN">Chinese</option>
+                                <option value="te-IN">Telugu</option>
+                                <option value="ta-IN">Tamil</option>
+                                <option value="kn-IN">Kannada</option>
+                                <option value="ml-IN">Malayalam</option>
+                            </select>
+                            <div class="recording-indicator" id="recording-yld_Humidity">
+                                <div class="recording-dot"></div>
+                                <span>Recording...</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="yld_pH_Value"><i class="fas fa-chart-line"></i> pH Value</label>
+                        <input type="text" id="yld_pH_Value" placeholder="Enter pH value">
+                        <div class="voice-input">
+                            <button type="button" class="voice-btn" onclick="startVoiceRecognition('yld_pH_Value')">
+                                <i class="fas fa-microphone"></i> Voice Input
+                            </button>
+                            <select class="language-select" id="lang-yld_pH_Value">
+                                <option value="en-US">English</option>
+                                <option value="hi-IN">Hindi</option>
+                                <option value="es-ES">Spanish</option>
+                                <option value="fr-FR">French</option>
+                                <option value="de-DE">German</option>
+                                <option value="zh-CN">Chinese</option>
+                                <option value="te-IN">Telugu</option>
+                                <option value="ta-IN">Tamil</option>
+                                <option value="kn-IN">Kannada</option>
+                                <option value="ml-IN">Malayalam</option>
+                            </select>
+                            <div class="recording-indicator" id="recording-yld_pH_Value">
+                                <div class="recording-dot"></div>
+                                <span>Recording...</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="yld_Rainfall"><i class="fas fa-cloud-rain"></i> Rainfall (mm)</label>
+                        <input type="text" id="yld_Rainfall" placeholder="Enter rainfall">
+                        <div class="voice-input">
+                            <button type="button" class="voice-btn" onclick="startVoiceRecognition('yld_Rainfall')">
+                                <i class="fas fa-microphone"></i> Voice Input
+                            </button>
+                            <select class="language-select" id="lang-yld_Rainfall">
+                                <option value="en-US">English</option>
+                                <option value="hi-IN">Hindi</option>
+                                <option value="es-ES">Spanish</option>
+                                <option value="fr-FR">French</option>
+                                <option value="de-DE">German</option>
+                                <option value="zh-CN">Chinese</option>
+                                <option value="te-IN">Telugu</option>
+                                <option value="ta-IN">Tamil</option>
+                                <option value="kn-IN">Kannada</option>
+                                <option value="ml-IN">Malayalam</option>
+                            </select>
+                            <div class="recording-indicator" id="recording-yld_Rainfall">
+                                <div class="recording-dot"></div>
+                                <span>Recording...</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="yld_Yield"><i class="fas fa-weight"></i>Area(Sq.yds)</label>
+                        <input type="text" id="yld_Yield" placeholder="Enter expected yield">
+                        <div class="voice-input">
+                            <button type="button" class="voice-btn" onclick="startVoiceRecognition('yld_Yield')">
+                                <i class="fas fa-microphone"></i> Voice Input
+                            </button>
+                            <select class="language-select" id="lang-yld_Yield">
+                                <option value="en-US">English</option>
+                                <option value="hi-IN">Hindi</option>
+                                <option value="es-ES">Spanish</option>
+                                <option value="fr-FR">French</option>
+                                <option value="de-DE">German</option>
+                                <option value="zh-CN">Chinese</option>
+                                <option value="te-IN">Telugu</option>
+                                <option value="ta-IN">Tamil</option>
+                                <option value="kn-IN">Kannada</option>
+                                <option value="ml-IN">Malayalam</option>
+                            </select>
+                            <div class="recording-indicator" id="recording-yld_Yield">
+                                <div class="recording-dot"></div>
+                                <span>Recording...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit" class="submit-btn">
+                <i class="fas fa-magic"></i> Predict Both Crop & Yield
+            </button>
+            
+        </form>
+            
+        <button type="button" class="submit-btn view-predictions-btn" onclick="window.location.href='/view_predictions'">
+            <i class="fas fa-history"></i> View History / Database
+        </button>
+        
+        <!-- Results Section -->
+        <div class="results-section" id="resultsSection">
+            <div class="header" style="margin-top: 40px;">
+                <h2><i class="fas fa-clipboard-check"></i> Prediction Results</h2>
+            </div>
+            
+            <div class="results-grid">
+                <!-- Crop Prediction Result -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <div class="card-icon">
+                                <i class="fas fa-seedling"></i>
+                            </div>
+                            <h2 class="card-title">Recommended Crop</h2>
+                        </div>
+                        <!-- Audio Controls -->
+                        <div class="audio-controls">
+                            <button class="audio-btn play-btn" onclick="speakCropResult()" title="Speak Result"><i class="fas fa-play"></i></button>
+                            <button class="audio-btn pause-btn" onclick="togglePause()" title="Pause/Resume"><i class="fas fa-pause"></i></button>
+                            <button class="audio-btn stop-btn" onclick="stopSpeech()" title="Stop"><i class="fas fa-stop"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="prediction-result" id="cropPrediction">
+                        Rice
+                    </div>
+                    
+                    <div class="recommendations">
+                        <h3><i class="fas fa-flask"></i> Fertilizer Recommendations</h3>
+                        <div id="fertilizerRecommendations">
+                            <!-- Content injected via JS -->
+                        </div>
+                    </div>
+                    
+                    <div class="recommendations">
+                        <h3><i class="fas fa-stethoscope"></i> Remedies & Management</h3>
+                        <div id="remedyRecommendations">
+                            <!-- Content injected via JS -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Yield Prediction Result -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <div class="card-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <h2 class="card-title">Expected Yield Analysis</h2>
+                        </div>
+                        <!-- Audio Controls -->
+                        <div class="audio-controls">
+                            <button class="audio-btn play-btn" onclick="speakYieldResult()" title="Speak Result"><i class="fas fa-play"></i></button>
+                            <button class="audio-btn pause-btn" onclick="togglePause()" title="Pause/Resume"><i class="fas fa-pause"></i></button>
+                            <button class="audio-btn stop-btn" onclick="stopSpeech()" title="Stop"><i class="fas fa-stop"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="prediction-result" id="yieldPrediction">
+                        <!-- Content injected via JS -->
+                    </div>
+                    
+                    <div class="prediction-details">
+                        <div class="detail-item"><span class="detail-label">Input Nitrogen</span><span class="detail-value" id="displayNitrogen">-</span></div>
+                        <div class="detail-item"><span class="detail-label">Input Phosphorus</span><span class="detail-value" id="displayPhosphorus">-</span></div>
+                        <div class="detail-item"><span class="detail-label">Input Potassium</span><span class="detail-value" id="displayPotassium">-</span></div>
+                        <div class="detail-item"><span class="detail-label">Temperature</span><span class="detail-value" id="displayTemp">-</span></div>
+                        <div class="detail-item"><span class="detail-label">Humidity</span><span class="detail-value" id="displayHumidity">-</span></div>
+                        <div class="detail-item"><span class="detail-label">pH Value</span><span class="detail-value" id="displayPH">-</span></div>
+                        <div class="detail-item"><span class="detail-label">Rainfall</span><span class="detail-value" id="displayRainfall">-</span></div>
+                    </div>
+                    
+                    <div class="recommendations">
+                        <h3><i class="fas fa-lightbulb"></i> Optimization Tips</h3>
+                        <div class="recommendation-item">
+                            <p><strong>Soil Management:</strong> Maintain optimal pH and nutrient balance.</p>
+                        </div>
+                        <div class="recommendation-item">
+                            <p><strong>Irrigation:</strong> Ensure proper water management.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. FORM SUBMISSION LOGIC (FIXES 400 ERROR)
+        // ==========================================
+        document.getElementById('predictionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Create fresh FormData
+            const formData = new FormData();
+
+            // ==========================================
+            // CONFIGURATION SECTION
+            // Change these keys if your backend expects 'N', 'P', 'K' instead of 'Nitrogen', 'Phosphorus'
+            // ==========================================
+            const backendKeys = {
+                N: 'Nitrogen',
+                P: 'Phosphorus',
+                K: 'Potassium',
+                temperature: 'Temperature',
+                humidity: 'Humidity',
+                ph: 'pH_Value',
+                rainfall: 'Rainfall',
+                yield: 'Yield'
+            };
+
+            // Helper function to get value: prioritize Yield column, fallback to Crop column
+            const getValue = (cropId, yieldId) => {
+                const yldVal = document.getElementById(yieldId).value.trim();
+                const cropVal = document.getElementById(cropId).value.trim();
+                // If Yield column is filled, use it. Else use Crop column.
+                return yldVal ? yldVal : cropVal;
+            };
+
+            // Map IDs and construct payload
+            const payloadMap = {
+                'Nitrogen': ['Nitrogen', 'yld_Nitrogen'],
+                'Phosphorus': ['Phosphorus', 'yld_Phosphorus'],
+                'Potassium': ['Potassium', 'yld_Potassium'],
+                'Temperature': ['Temperature', 'yld_Temperature'],
+                'Humidity': ['Humidity', 'yld_Humidity'],
+                'pH_Value': ['pH_Value', 'yld_pH_Value'],
+                'Rainfall': ['Rainfall', 'yld_Rainfall'],
+                'Yield': ['yld_Yield', 'yld_Yield'] // Yield only exists in yield column
+            };
+
+            // Append values to formData
+            for (const [key, ids] of Object.entries(payloadMap)) {
+                let value;
+                if (key === 'Yield') {
+                    value = document.getElementById(ids[0]).value;
+                } else {
+                    value = getValue(ids[0], ids[1]);
+                }
+
+                // Only append if there is a value, or if server requires all fields (check your logic)
+                // Sending empty string might be okay, but let's ensure it's sent if server requires keys
+                if (value !== undefined) {
+                    formData.append(key, value);
+                }
+            }
+
+            const submitBtn = this.querySelector('.submit-btn');
+            const originalBtnText = submitBtn.innerHTML;
+            
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Predicting...';
+            submitBtn.disabled = true;
+            
+            fetch('/predict_ajax', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                submitBtn.innerHTML = originalBtnText;
+                submitBtn.disabled = false;
+                
+                if (data.success) {
+                    // Populate Crop Results
+                    document.getElementById('cropPrediction').textContent = data.crop;
+                    
+                    const fertDiv = document.getElementById('fertilizerRecommendations');
+                    fertDiv.innerHTML = '';
+                    if (data.fertilizer) {
+                        Object.entries(data.fertilizer).forEach(([key, val]) => {
+                            fertDiv.innerHTML += `
+                                <div class="recommendation-item">
+                                    <h4>${key}</h4>
+                                    <p>${val}</p>
+                                </div>`;
+                        });
+                    }
+
+                    const remedyDiv = document.getElementById('remedyRecommendations');
+                    remedyDiv.innerHTML = '';
+                    if (data.remedy) {
+                        Object.entries(data.remedy).forEach(([key, val]) => {
+                            remedyDiv.innerHTML += `
+                                <div class="recommendation-item">
+                                    <h4>${key.replace(/_/g, ' ').toUpperCase()}</h4>
+                                    <p>${val}</p>
+                                </div>`;
+                        });
+                    }
+
+                    // Populate Yield Results
+                    document.getElementById('yieldPrediction').textContent = `${data.yield} kg/ha`;
+                    
+                    // Populate Display details using the actual values sent (via formData)
+                    document.getElementById('displayNitrogen').textContent = formData.get('Nitrogen');
+                    document.getElementById('displayPhosphorus').textContent = formData.get('Phosphorus');
+                    document.getElementById('displayPotassium').textContent = formData.get('Potassium');
+                    document.getElementById('displayTemp').textContent = formData.get('Temperature');
+                    document.getElementById('displayHumidity').textContent = formData.get('Humidity');
+                    document.getElementById('displayPH').textContent = formData.get('pH_Value');
+                    document.getElementById('displayRainfall').textContent = formData.get('Rainfall');
+                    
+                    // Show results section
+                    document.getElementById('resultsSection').style.display = 'block';
+                    
+                    // Scroll to results
+                    document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    alert('Prediction failed: ' + (data.error || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                submitBtn.innerHTML = originalBtnText;
+                submitBtn.disabled = false;
+                alert('An error occurred during prediction. Check console.');
+            });
+        });
+
+        // ==========================================
+        // 2. VOICE INPUT (STT) LOGIC
+        // ==========================================
+        function startVoiceRecognition(fieldId) {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                alert('Speech recognition is not supported. Please use Google Chrome.');
+                return;
+            }
+            
+            const langSelect = document.getElementById(`lang-${fieldId}`);
+            const language = langSelect ? langSelect.value : 'en-US';
+            
+            const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.lang = language;
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+            
+            const indicator = document.getElementById(`recording-${fieldId}`);
+            if(indicator) indicator.classList.add('active');
+            
+            recognition.start();
+            
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                const numberMatch = transcript.match(/\d+(\.\d+)?/);
+                const value = numberMatch ? numberMatch[0] : transcript;
+                
+                const input = document.getElementById(fieldId);
+                if(input) input.value = value;
+                
+                if(indicator) indicator.classList.remove('active');
+            };
+            
+            recognition.onerror = function(event) {
+                console.error('Speech error:', event.error);
+                if(event.error !== 'no-speech') {
+                    alert('Error: ' + event.error);
+                }
+                if(indicator) indicator.classList.remove('active');
+            };
+            
+            recognition.onend = function() {
+                if(indicator) indicator.classList.remove('active');
+            };
+        }
+
+        // ==========================================
+        // 3. TEXT TO SPEECH (TTS) LOGIC
+        // ==========================================
+        let speechSynthesis = window.speechSynthesis;
+        let currentUtterance = null;
+        let isPaused = false;
+
+        function stopSpeech() {
+            if (speechSynthesis.speaking || speechSynthesis.paused) {
+                speechSynthesis.cancel();
+                isPaused = false;
+                updatePauseButtonIcon();
+            }
+        }
+
+        function togglePause() {
+            if (speechSynthesis.speaking) {
+                if (isPaused) {
+                    speechSynthesis.resume();
+                    isPaused = false;
+                } else {
+                    speechSynthesis.pause();
+                    isPaused = true;
+                }
+                updatePauseButtonIcon();
+            }
+        }
+
+        function updatePauseButtonIcon() {
+            const allPauseBtns = document.querySelectorAll('.pause-btn i');
+            allPauseBtns.forEach(icon => {
+                if (isPaused) {
+                    icon.classList.remove('fa-pause');
+                    icon.classList.add('fa-play');
+                    icon.parentElement.title = "Resume";
+                } else {
+                    icon.classList.remove('fa-play');
+                    icon.classList.add('fa-pause');
+                    icon.parentElement.title = "Pause";
+                }
+            });
+        }
+
+        function speakText(text) {
+            stopSpeech();
+            
+            currentUtterance = new SpeechSynthesisUtterance(text);
+            currentUtterance.rate = 0.9;
+            currentUtterance.pitch = 1;
+            
+            currentUtterance.onend = function() {
+                isPaused = false;
+                updatePauseButtonIcon();
+            };
+            
+            speechSynthesis.speak(currentUtterance);
+        }
+
+        function speakWeather() {
+            const weatherContainer = document.getElementById('weatherDataDisplay');
+            if (weatherContainer.innerText.includes("Enter a location")) {
+                alert("Please check weather first.");
+                return;
+            }
+            const loc = document.getElementById('weatherLocationInput').value || "Unknown";
+            const text = `Current weather for ${loc}. ${weatherContainer.innerText}`;
+            speakText(text);
+        }
+
+        function speakCropResult() {
+            const crop = document.getElementById('cropPrediction').innerText;
+            const fertDiv = document.getElementById('fertilizerRecommendations');
+            const remedyDiv = document.getElementById('remedyRecommendations');
+            
+            let text = `The recommended crop is ${crop}. `;
+            text += "Here are the fertilizer recommendations. " + fertDiv.innerText + " ";
+            text += "Here are the management remedies. " + remedyDiv.innerText;
+            
+            speakText(text);
+        }
+
+        function speakYieldResult() {
+            const yieldVal = document.getElementById('yieldPrediction').innerText;
+            let text = `Expected yield is ${yieldVal}. `;
+            
+            const inputs = ['displayNitrogen', 'displayPhosphorus', 'displayPotassium', 'displayTemp', 'displayHumidity', 'displayPH', 'displayRainfall'];
+            inputs.forEach(id => {
+                const el = document.getElementById(id);
+                if(el) {
+                    const label = el.previousElementSibling.innerText;
+                    text += `${label} is ${el.innerText}. `;
+                }
+            });
+            
+            text += "Please refer to optimization tips for better results.";
+            speakText(text);
+        }
+
+        // ==========================================
+        // 4. WEATHER LOGIC
+        // ==========================================
+        function fetchWeatherManual() {
+            const location = document.getElementById('weatherLocationInput').value;
+            if(!location) {
+                alert("Please enter a location.");
+                return;
+            }
+            
+            const display = document.getElementById('weatherDataDisplay');
+            display.innerHTML = '<p style="color: #666;"><i class="fas fa-spinner fa-spin"></i> Fetching weather data...</p>';
+            
+            fetch(`/get_weather?location=${encodeURIComponent(location)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data && !data.error) {
+                        display.innerHTML = `
+                            <p><strong>Location:</strong> ${data.location || location}</p>
+                            <p><strong>Temperature:</strong> ${data.temperature}°C</p>
+                            <p><strong>Condition:</strong> ${data.description}</p>
+                            <p><strong>Humidity:</strong> ${data.humidity}%</p>
+                            <p><strong>Wind:</strong> ${data.wind_speed} m/s</p>
+                        `;
+                    } else {
+                        display.innerHTML = `<p style="color: #d32f2f;">Error: ${data.error || 'Could not fetch weather.'}</p>`;
+                    }
+                })
+                .catch(error => {
+                    console.error(error);
+                    display.innerHTML = `<p style="color: #d32f2f;">Network error. Please try again.</p>`;
+                });
+        }
+    </script>
+</body>
+</html>

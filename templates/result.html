@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Yield Prediction</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            max-width: 1000px;
+            width: 100%;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .input-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: white;
+            font-size: 24px;
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .voice-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .voice-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.3s;
+            font-size: 0.9rem;
+        }
+        
+        .voice-btn:hover {
+            background: #5a67d8;
+        }
+        
+        .language-select {
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-size: 0.9rem;
+        }
+        
+        .submit-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+            margin-top: 20px;
+        }
+        
+        .submit-btn:hover {
+            background: #5a67d8;
+        }
+        
+        .location-input {
+            margin-top: 20px;
+            grid-column: span 2;
+        }
+        
+        .weather-info {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            grid-column: span 2;
+        }
+        
+        .weather-info h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .weather-info p {
+            margin: 5px 0;
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .input-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .location-input, .weather-info {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-seedling"></i> Smart Crop & Yield Predictor</h1>
+            <p>Enter soil and environmental parameters to predict the best crop and expected yield</p>
+        </div>
+        
+        <form action="/predict" method="POST">
+            <div class="input-cards">
+                <!-- Crop Prediction Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="fas fa-seedling"></i>
+                        </div>
+                        <h2 class="card-title">Crop Prediction Inputs</h2>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="Nitrogen"><i class="fas fa-flask"></i> Nitrogen (N)</label>
+                        <input type="text" name="Nitrogen" required placeholder="Enter nitrogen value">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="Phosphorus"><i class="fas fa-atom"></i> Phosphorus (P)</label>
+                        <input type="text" name="Phosphorus" required placeholder="Enter phosphorus value">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="Potassium"><i class="fas fa-bolt"></i> Potassium (K)</label>
+                        <input type="text" name="Potassium" required placeholder="Enter potassium value">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="Temperature"><i class="fas fa-thermometer-half"></i> Temperature (°C)</label>
+                        <input type="text" name="Temperature" required placeholder="Enter temperature">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="Humidity"><i class="fas fa-tint"></i> Humidity (%)</label>
+                        <input type="text" name="Humidity" required placeholder="Enter humidity">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="pH_Value"><i class="fas fa-chart-line"></i> pH Value</label>
+                        <input type="text" name="pH_Value" required placeholder="Enter pH value">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="Rainfall"><i class="fas fa-cloud-rain"></i> Rainfall (mm)</label>
+                        <input type="text" name="Rainfall" required placeholder="Enter rainfall">
+                    </div>
+                    
+                    <div class="voice-input">
+                        <button type="button" class="voice-btn" id="cropVoiceBtn">
+                            <i class="fas fa-microphone"></i> Voice Input
+                        </button>
+                        <select class="language-select" id="cropLanguageSelect">
+                            <option value="en-US">English</option>
+                            <option value="hi-IN">Hindi</option>
+                            <option value="es-ES">Spanish</option>
+                            <option value="fr-FR">French</option>
+                            <option value="de-DE">German</option>
+                            <option value="zh-CN">Chinese</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Yield Prediction Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h2 class="card-title">Yield Prediction Inputs</h2>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="NitrogenYield"><i class="fas fa-flask"></i> Nitrogen (N)</label>
+                        <input type="text" name="Nitrogen" required placeholder="Enter nitrogen value">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="PhosphorusYield"><i class="fas fa-atom"></i> Phosphorus (P)</label>
+                        <input type="text" name="Phosphorus" required placeholder="Enter phosphorus value">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="PotassiumYield"><i class="fas fa-bolt"></i> Potassium (K)</label>
+                        <input type="text" name="Potassium" required placeholder="Enter potassium value">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="TemperatureYield"><i class="fas fa-thermometer-half"></i> Temperature (°C)</label>
+                        <input type="text" name="Temperature" required placeholder="Enter temperature">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="HumidityYield"><i class="fas fa-tint"></i> Humidity (%)</label>
+                        <input type="text" name="Humidity" required placeholder="Enter humidity">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="pH_ValueYield"><i class="fas fa-chart-line"></i> pH Value</label>
+                        <input type="text" name="pH_Value" required placeholder="Enter pH value">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="RainfallYield"><i class="fas fa-cloud-rain"></i> Rainfall (mm)</label>
+                        <input type="text" name="Rainfall" required placeholder="Enter rainfall">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="Yield"><i class="fas fa-weight"></i> Expected Yield (kg/ha)</label>
+                        <input type="text" name="Yield" required placeholder="Enter expected yield">
+                    </div>
+                    
+                    <div class="voice-input">
+                        <button type="button" class="voice-btn" id="yieldVoiceBtn">
+                            <i class="fas fa-microphone"></i> Voice Input
+                        </button>
+                        <select class="language-select" id="yieldLanguageSelect">
+                            <option value="en-US">English</option>
+                            <option value="hi-IN">Hindi</option>
+                            <option value="es-ES">Spanish</option>
+                            <option value="fr-FR">French</option>
+                            <option value="de-DE">German</option>
+                            <option value="zh-CN">Chinese</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="location-input">
+                <div class="form-group">
+                    <label for="location"><i class="fas fa-map-marker-alt"></i> Location (for weather)</label>
+                    <input type="text" name="location" placeholder="Enter your location">
+                </div>
+            </div>
+            
+            <button type="submit" class="submit-btn">
+                <i class="fas fa-magic"></i> Predict Both Crop & Yield
+            </button>
+        </form>
+        
+        <div class="weather-info" id="weatherInfo">
+            <h3><i class="fas fa-cloud-sun"></i> Current Weather</h3>
+            <p id="weatherLocation"></p>
+            <p id="weatherTemp"></p>
+            <p id="weatherHumidity"></p>
+            <p id="weatherDesc"></p>
+            <p id="weatherWind"></p>
+        </div>
+    </div>
+
+    <script>
+        // Crop Voice Input
+        document.getElementById('cropVoiceBtn').addEventListener('click', function() {
+            const language = document.getElementById('cropLanguageSelect').value;
+            startVoiceRecognition('crop', language);
+        });
+        
+        // Yield Voice Input  
+        document.getElementById('yieldVoiceBtn').addEventListener('click', function() {
+            const language = document.getElementById('yieldLanguageSelect').value;
+            startVoiceRecognition('yield', language);
+        });
+        
+        function startVoiceRecognition(type, language) {
+            // Check if browser supports speech recognition
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                alert('Speech recognition is not supported in this browser. Please use Chrome or Firefox.');
+                return;
+            }
+            
+            const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.lang = language;
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+            recognition.continuous = false;
+            recognition.timeout = 5000; // 5 seconds timeout
+            
+            recognition.start();
+            
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                fillFormWithVoiceInput(type, transcript);
+            };
+            
+            recognition.onerror = function(event) {
+                console.error('Speech recognition error:', event.error);
+                let errorMessage = 'Voice recognition error: ';
+                
+                switch(event.error) {
+                    case 'no-speech':
+                        errorMessage += 'No speech was detected. Please try again.';
+                        break;
+                    case 'audio-capture':
+                        errorMessage += 'Microphone access denied or unavailable.';
+                        break;
+                    case 'network':
+                        errorMessage += 'Network error. Please check your connection.';
+                        break;
+                    default:
+                        errorMessage += event.error;
+                }
+                
+                alert(errorMessage);
+            };
+            
+            recognition.onend = function() {
+                console.log('Voice recognition ended');
+            };
+        }
+        
+        function fillFormWithVoiceInput(type, transcript) {
+            // Simple logic to fill form based on keywords
+            const inputs = document.querySelectorAll(`input[name="Nitrogen"], input[name="Phosphorus"], input[name="Potassium"], input[name="Temperature"], input[name="Humidity"], input[name="pH_Value"], input[name="Rainfall"], input[name="Yield"]`);
+            
+            const keywords = {
+                'nitrogen': 'Nitrogen',
+                'phosphorus': 'Phosphorus', 
+                'potassium': 'Potassium',
+                'temperature': 'Temperature',
+                'humidity': 'Humidity',
+                'ph': 'pH_Value',
+                'rainfall': 'Rainfall',
+                'yield': 'Yield'
+            };
+            
+            for (let input of inputs) {
+                for (let keyword in keywords) {
+                    if (transcript.toLowerCase().includes(keyword)) {
+                        // Extract number from transcript
+                        const numberMatch = transcript.match(/\d+(\.\d+)?/);
+                        input.value = numberMatch ? numberMatch[0] : '';
+                        break;
+                    }
+                }
+            }
+        }
+        
+        // Weather functionality
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const location = document.querySelector('input[name="location"]').value;
+            if (location) {
+                getWeather(location);
+            }
+        });
+        
+        function getWeather(location) {
+            fetch(`/get_weather?location=${encodeURIComponent(location)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data && !data.error) {
+                        document.getElementById('weatherInfo').classList.add('show');
+                        document.getElementById('weatherLocation').textContent = `Location: ${data.location}`;
+                        document.getElementById('weatherTemp').textContent = `Temperature: ${data.temperature}°C`;
+                        document.getElementById('weatherHumidity').textContent = `Humidity: ${data.humidity}%`;
+                        document.getElementById('weatherDesc').textContent = `Condition: ${data.description}`;
+                        document.getElementById('weatherWind').textContent = `Wind Speed: ${data.wind_speed} m/s`;
+                    } else {
+                        document.getElementById('weatherInfo').classList.add('show');
+                        document.getElementById('weatherLocation').textContent = 'Location: Not found';
+                        document.getElementById('weatherTemp').textContent = 'Temperature: N/A';
+                        document.getElementById('weatherHumidity').textContent = 'Humidity: N/A';
+                        document.getElementById('weatherDesc').textContent = 'Condition: Location not found';
+                        document.getElementById('weatherWind').textContent = 'Wind Speed: N/A';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.getElementById('weatherInfo').classList.add('show');
+                    document.getElementById('weatherLocation').textContent = 'Location: Error';
+                    document.getElementById('weatherTemp').textContent = 'Temperature: N/A';
+                    document.getElementById('weatherHumidity').textContent = 'Humidity: N/A';
+                    document.getElementById('weatherDesc').textContent = 'Condition: Error fetching data';
+                    document.getElementById('weatherWind').textContent = 'Wind Speed: N/A';
+                });
+        }
+    </script>
+</body>
+</html>
